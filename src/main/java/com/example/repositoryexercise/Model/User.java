@@ -30,13 +30,14 @@ public class User {
     //must be unique
     @NotEmpty(message = "username can't be null")
     @Size(min = 5, message = "username must be at least 5 characters")
-    @Column(columnDefinition = "varchar(20) not null")
-    //  @Unique = true
+    @Column(nullable = false, unique = true, length = 20)
     private String username;
     //password :
     //Cannot be null
     @NotEmpty(message = "password can't be null")
-    @Column(columnDefinition = "varchar(20) not null unique")
+    @Column(nullable = false, length = 100)
+    @lombok.ToString.Exclude
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String password;
     //email :
     //Cannot be null

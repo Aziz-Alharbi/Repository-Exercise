@@ -21,6 +21,8 @@ public class UserService {
     //• Get All users with specific role
     //• Get All users with specific age or above
 
+    private final org.springframework.security.crypto.password.PasswordEncoder encoder =
+            org.springframework.security.crypto.password.Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     private final UserRepository userRepository;
 
     public List<User> getAll (){
@@ -28,6 +30,7 @@ public class UserService {
     }
 
     public void addUser(User user){
+        user.setPassword(encoder.encode(user.getPassword()));
         userRepository.save(user);
     }
 
@@ -39,9 +42,9 @@ public class UserService {
         }
 
         oldUser.setName(user.getName());
-        oldUser.setUsername(user.getName());
+        oldUser.setUsername(user.getUsername());
         oldUser.setRole(user.getRole());
-        oldUser.setPassword(user.getPassword());
+        oldUser.setPassword(encoder.encode(user.getPassword()));
         oldUser.setAge(user.getAge());
         oldUser.setEmail(user.getEmail());
 
@@ -60,7 +63,10 @@ public class UserService {
     }
 
     public void checkLogin(String username, String password){
-        userRepository.findAllByUsernameAndPassword(username, password);
+        User user = userRepository.findByUsername(username);
+        if (user == null || !encoder.matches(password, user.getPassword())) {
+            throw new ApiException("Invalid credentials");
+        }
     }
 
     public User emailUser(String email){

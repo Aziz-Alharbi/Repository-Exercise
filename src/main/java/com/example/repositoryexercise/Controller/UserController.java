@@ -45,9 +45,13 @@ public class UserController {
         return ResponseEntity.status(200).body(new ApiResponse("User deleted successfully"));
     }
 
-    @GetMapping("/check/{username}/{password}")
-    public ResponseEntity<?> checkLogin(@PathVariable String username, @PathVariable String password) {
-        userService.checkLogin(username, password);
+    public record LoginRequest(
+            @jakarta.validation.constraints.NotBlank String username,
+            @jakarta.validation.constraints.NotBlank String password) {}
+
+    @PostMapping("/check")
+    public ResponseEntity<?> checkLogin(@Valid @RequestBody LoginRequest credentials) {
+        userService.checkLogin(credentials.username(), credentials.password());
         return ResponseEntity.status(200).body(new ApiResponse("Login credentials are valid"));
     }
 
